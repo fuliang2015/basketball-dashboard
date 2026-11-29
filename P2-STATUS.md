@@ -1,5 +1,11 @@
 # P2 status
 
+## Restored Progress journey: 2.7.2
+- Signed-in Progress opens the trend overview, with Play / Reflect / Grow, appearance count, total minutes, average points/steals, and points by game.
+- All / last 5 / last 3 appearance filters affect personal charts and overview only. DNP and non-participation remain excluded; unknown values stay unknown.
+- A separate report summary opens the published full report. The AI-assisted report explicitly covers all published appearances, regardless of the chart filter, and remains unavailable when its game revisions are stale.
+- Full report has its own back control, retains the Progress navigation selection, and includes all-appearance overview and trends. Account changes and load failures clear both screens without altering device data.
+
 ## Published participation display: 2.7.1
 - Private published fixtures distinguish DNP and did not participate from appearances.
 - Home shows team fixture and personal appearance counts separately. Non-appearance cards show status rather than zero statistics; team totals and rosters remain available.
