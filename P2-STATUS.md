@@ -1,5 +1,11 @@
 # P2 status
 
+## Published participation display: 2.7.1
+- Private published fixtures distinguish DNP and did not participate from appearances.
+- Home shows team fixture and personal appearance counts separately. Non-appearance cards show status rather than zero statistics; team totals and rosters remain available.
+- AI-assisted reviews remain prepared locally and published with matching game revisions. Suggested challenges require adoption; saved device challenges are not overwritten.
+- Regression coverage includes both non-appearance states, roster access, no invented zero points, and preservation of device records.
+
 ## Delivered: 2.5.1
 - First-impression prompt before statistics, optional note, Save or Skip opens the game.
 - Latest-only batch handling, once per game, no prompt after statistic corrections.

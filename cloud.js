@@ -60,7 +60,9 @@
     const keys=a=>a.map(x=>x.source_key+':'+x.version).sort().join('|');
     return report&&Array.isArray(report.body?.game_versions)&&keys(report.body.game_versions)===keys(games());
   }
-  function stats(g){return '<div class="stats">'+[['PTS',g.pts],['REB',g.reb],['AST',g.ast],['STL',g.stl]].map(([l,v])=>'<div><strong>'+esc(v??'—')+'</strong><span>'+l+'</span></div>').join('')+'</div>';}
+  const appeared=g=>!['dnp','did_not_participate'].includes(g.participation);
+  const participationLabel=g=>g.participation==='dnp'?'DNP · Did not play':g.participation==='did_not_participate'?'Did not participate':(g.importReview?.minutesOriginal||'—')+' played';
+  function stats(g){if(!appeared(g))return '<p class="pill">'+esc(participationLabel(g))+'</p><p class="muted">Team result retained. Excluded from personal appearances and averages.</p>';return '<div class="stats">'+[['PTS',g.pts],['REB',g.reb],['AST',g.ast],['STL',g.stl]].map(([l,v])=>'<div><strong>'+esc(v??'—')+'</strong><span>'+l+'</span></div>').join('')+'</div>';}
   function reportSections(report){
     const b=report.body;
     const group=(title,items)=>'<div class="card"><h2>'+title+'</h2>'+(Array.isArray(items)?items:[]).map(x=>'<h3>'+esc(x.title)+'</h3><p>'+esc(x.detail)+'</p>').join('')+'</div>';
@@ -70,7 +72,7 @@
       '<details class="card"><summary>About this report & data notes</summary>'+(b.data_notes||[]).map(n=>'<p class="muted">'+esc(n)+'</p>').join('')+'</details>';
   }
   function list(){
-    return games().map(r=>{const g=r.statistics;return '<button class="card cloud-game" data-cloud-game="'+esc(r.id)+'"><span class="kicker">'+esc(g.date)+'</span><strong>'+esc(g.importReview?.team)+' '+esc(g.ours)+' – '+esc(g.theirs)+' '+esc(g.opponent)+'</strong><span>'+esc(g.pts??'—')+' points · '+esc(g.importReview?.minutesOriginal||'—')+' played</span><span class="link">View game & team →</span></button>'}).join('')||'<div class="card">No published games for this player yet.</div>';
+    return games().map(r=>{const g=r.statistics;return '<button class="card cloud-game" data-cloud-game="'+esc(r.id)+'"><span class="kicker">'+esc(g.date)+'</span><strong>'+esc(g.importReview?.team)+' '+esc(g.ours)+' – '+esc(g.theirs)+' '+esc(g.opponent)+'</strong><span>'+(appeared(g)?esc(g.pts??'—')+' points · ':'')+esc(participationLabel(g))+'</span><span class="link">View game & team →</span></button>'}).join('')||'<div class="card">No published games for this player yet.</div>';
   }
   function wire(){document.querySelectorAll('[data-cloud-game]').forEach(b=>b.onclick=()=>detail(b.dataset.cloudGame));}
   function paint(){
@@ -78,7 +80,7 @@
     const name=g?.importReview?.player||'Your player';
     const options=[...new Map(rows.map(x=>[x.player_id,x.statistics?.importReview?.player||'Player'])).entries()];
     const chooser=member.role==='parent'&&options.length?'<label for="cloudPlayer">Player<select class="field" id="cloudPlayer">'+options.map(([id,n])=>'<option value="'+esc(id)+'"'+(id===selected?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select></label>':'';
-    byId('cloudHome').innerHTML='<div class="cloud-identity"><span class="pill verified">Private published records</span><h1>'+esc(name)+'</h1><p class="muted">'+esc(g?.importReview?.team||'Your team')+' · '+gs.length+' recorded games</p></div>'+chooser+
+    byId('cloudHome').innerHTML='<div class="cloud-identity"><span class="pill verified">Private published records</span><h1>'+esc(name)+'</h1><p class="muted">'+esc(g?.importReview?.team||'Your team')+' · '+gs.length+' recorded games · '+gs.filter(x=>appeared(x.statistics)).length+' appearances</p></div>'+chooser+
       '<div class="row"><span class="muted">Updated from your private database</span><button id="cloudRefresh" class="link">Refresh</button></div>'+
       (g?'<div class="card"><div class="row"><h2>Latest game</h2><button class="link" data-cloud-game="'+esc(latest.id)+'">View →</button></div><p>'+esc(g.date)+' · vs '+esc(g.opponent)+' · '+esc(g.ours)+'–'+esc(g.theirs)+'</p>'+stats(g)+'</div>':'<div class="card">No published games yet.</div>')+
       '<div class="card"><h2>My development</h2>'+(valid?'<span class="pill">AI-assisted review</span><p>'+esc(r.body.summary)+'</p><button class="button" id="cloudReadReport">View full report →</button>':'<p>'+(r?'Your games have changed. An updated review has not been published yet.':'Your review has not been published yet.')+'</p>')+'</div>'+
@@ -97,7 +99,7 @@
     const row=games().find(r=>r.id===id);if(!row)return;
     const g=row.statistics,r=g.importReview||{},review=currentReport();
     const insight=fresh(review)?review.body.per_game?.find(x=>x.date===g.date):null;
-    byId('cloudDetail').innerHTML='<button class="link" id="cloudBack">← Games</button><p class="kicker">'+esc(g.date)+'</p><h1>'+esc(r.team)+' '+esc(g.ours)+'–'+esc(g.theirs)+' '+esc(g.opponent)+'</h1><p class="muted">'+esc(r.player)+' · '+esc(r.minutesOriginal)+' played</p><div class="card">'+stats(g)+'</div>'+
+    byId('cloudDetail').innerHTML='<button class="link" id="cloudBack">← Games</button><p class="kicker">'+esc(g.date)+'</p><h1>'+esc(r.team)+' '+esc(g.ours)+'–'+esc(g.theirs)+' '+esc(g.opponent)+'</h1><p class="muted">'+esc(r.player)+' · '+esc(participationLabel(g))+'</p><div class="card">'+stats(g)+'</div>'+
       (insight?'<div class="card"><span class="pill">Published AI-assisted review</span><h2>'+esc(insight.headline)+'</h2><p>'+esc(insight.detail)+'</p></div>':'')+
       '<h2>Quarter scores</h2><div class="quarter-grid">'+(r.quarterScores||[]).map((q,i)=>'<div><span>Q'+(i+1)+'</span><strong>'+esc(q[0])+'–'+esc(q[1])+'</strong></div>').join('')+'</div><h2>Team totals</h2>'+(r.teamTotals||[]).map(teamTotalHTML).join('')+
       '<h2>Team box score</h2><p class="muted">Your row is highlighted. Swipe tables sideways to see more statistics.</p>'+[...new Set([r.team,g.opponent])].map(t=>rosterTable(r.roster||[],t,r.player)).join('')+
