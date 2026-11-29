@@ -1,14 +1,14 @@
 const fs=require('fs'),http=require('http'),path=require('path'),assert=require('assert');
 const {chromium}=require('playwright');
 const root=path.join(__dirname,'..'), out=path.join(root,'test-results');fs.mkdirSync(out,{recursive:true});
-const server=http.createServer((req,res)=>{let p=path.join(root,req.url==='/'?'index.html':req.url.split('?')[0]);try{res.setHeader('Content-Type',p.endsWith('.js')?'application/javascript':p.endsWith('.html')?'text/html':p.endsWith('.css')?'text/css':p.endsWith('.svg')?'image/svg+xml':p.endsWith('.png')?'image/png':'application/octet-stream');res.end(fs.readFileSync(p))}catch{res.statusCode=404;res.end()}});
+const server=http.createServer((req,res)=>{const pathname=req.url.split('?')[0];let p=path.join(root,pathname==='/'?'index.html':pathname);try{res.setHeader('Content-Type',p.endsWith('.js')?'application/javascript':p.endsWith('.html')?'text/html':p.endsWith('.css')?'text/css':p.endsWith('.svg')?'image/svg+xml':p.endsWith('.png')?'image/png':'application/octet-stream');res.end(fs.readFileSync(p))}catch{res.statusCode=404;res.end()}});
 (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const browser=await chromium.launch({channel:'msedge',headless:true});
 try{
-const page=await browser.newPage({viewport:{width:390,height:844},serviceWorkers:'block'}),errors=[];
+const browserContext=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'}),page=await browserContext.newPage(),errors=[];
 page.on('pageerror',e=>errors.push(e.message));
 let role='parent',fail=false,calls=[],uid='11111111-1111-4111-8111-111111111111';
 const user=()=>({id:uid,email:'synthetic@example.invalid',aud:'authenticated',role:'authenticated',app_metadata:{},user_metadata:{},created_at:new Date().toISOString()});
-await page.route('https://zalqutkghkumtkkguati.supabase.co/**',async route=>{
+await browserContext.route('https://zalqutkghkumtkkguati.supabase.co/**',async route=>{
 const req=route.request(), url=new URL(req.url());calls.push({path:url.pathname,body:req.postData()});
 let data,status=200;
 if(url.pathname==='/auth/v1/token'){if(fail){status=400;data={error:'invalid_grant',error_description:'Invalid login credentials'}}else data={access_token:'synthetic-token',refresh_token:'synthetic-refresh',expires_in:3600,token_type:'bearer',user:user()}}
@@ -31,11 +31,16 @@ fail=false;await login();await page.waitForFunction(()=>document.getElementById(
 await page.screenshot({path:path.join(out,'account-parent-mobile.png')});
 assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
 await page.reload();await page.evaluate(()=>show('settings'));await page.waitForFunction(()=>document.getElementById('accountRole').textContent==='Parent / administrator');
+assert(await page.locator('#localRecordsNotice').isHidden());
+const sessionOnly=await page.context().newPage();await sessionOnly.goto('http://127.0.0.1:'+server.address().port);await sessionOnly.waitForFunction(()=>document.getElementById('accountStatus').textContent.includes('Not signed in'));assert(await sessionOnly.locator('#localRecordsNotice').isVisible());await sessionOnly.locator('#localSignIn').click();assert(await sessionOnly.locator('#settings').isVisible());await sessionOnly.close();
 await page.locator('#accountSignOut').click();await page.waitForFunction(()=>!document.getElementById('accountForm').hidden);
 assert.equal(await page.evaluate(()=>sessionStorage.getItem('basketball-family-auth-v1')),null);
 role='player';await login();await page.waitForFunction(()=>document.getElementById('accountRole').textContent==='Player');
 await page.setViewportSize({width:1280,height:900});await page.screenshot({path:path.join(out,'account-player-desktop.png')});
 await page.locator('#accountSignOut').click();await page.waitForFunction(()=>!document.getElementById('accountForm').hidden);
+await page.locator('#accountRemember').check();await login();await page.waitForFunction(()=>document.getElementById('accountRole').textContent==='Player');assert(await page.evaluate(()=>!!localStorage.getItem('basketball-family-auth-v1')));assert.equal(await page.evaluate(()=>sessionStorage.getItem('basketball-family-auth-v1')),null);
+const remembered=await page.context().newPage();await remembered.goto('http://127.0.0.1:'+server.address().port+'/?account=1');await remembered.waitForFunction(()=>document.getElementById('accountRole').textContent==='Player');assert(await remembered.locator('#accountRemember').isChecked());assert(await remembered.locator('#cloudHome').isVisible());assert(await remembered.locator('#localRecordsNotice').isHidden());await remembered.evaluate(()=>show('settings'));await remembered.locator('#accountSignOut').click();await remembered.waitForFunction(()=>!document.getElementById('accountForm').hidden);assert.equal(await remembered.evaluate(()=>localStorage.getItem('basketball-family-auth-v1')),null);await remembered.close();
+await page.reload();await page.evaluate(()=>show('settings'));await page.waitForFunction(()=>document.getElementById('accountStatus').textContent.includes('Not signed in'));
 role=null;await login();await page.waitForFunction(()=>document.getElementById('accountStatus').textContent.includes('has not been set up'));
 assert.equal(await page.locator('#accountRole').textContent(),'');
 assert.equal(await page.evaluate(()=>localStorage.getItem('basketball-journey-v1')),localBefore);

@@ -1,5 +1,11 @@
 # Basketball Journey — visual upgrade (2.0)
 
+## Current account and update entry (2.7.3)
+
+Open `https://hoops.gridway.com.au/update.html` online and choose **Update and open published records**. Save open notes first. The update checks and activates the latest app worker, verifies its version, and opens sign-in without clearing device storage.
+
+The signed-out dashboard shows device-only records, which may contain an earlier subset of games. Sign in with your provisioned private family/player account for published games and the saved AI-assisted report. **Keep me signed in on this device** is optional and intended for a personal device; without it, a new window/app session may require sign-in again. Signing out removes the app's auth session from both session and local storage while preserving game, photo and reflection data.
+
 A mobile-first, blue-and-white basketball development PWA. Independent and school-inspired, with no official crest or school affiliation.
 
 ## What changed

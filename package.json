@@ -1,9 +1,9 @@
 {
   "name": "basketball-journey",
-  "version": "2.7.2",
+  "version": "2.7.3",
   "private": true,
   "scripts": {
-    "test": "node tests/insights.cjs && node tests/report-updates.cjs && node tests/converted.cjs && node tests/smoke.cjs && node tests/feelings.cjs && node tests/account.cjs && node tests/cloud.cjs"
+    "test": "node tests/insights.cjs && node tests/report-updates.cjs && node tests/converted.cjs && node tests/smoke.cjs && node tests/feelings.cjs && node tests/account.cjs && node tests/cloud.cjs && node tests/update.cjs"
   },
   "devDependencies": {
     "playwright": "1.62.1"

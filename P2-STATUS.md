@@ -1,5 +1,11 @@
 # P2 status
 
+## Account and update clarity: 2.7.3
+- Signed-out local views explicitly say "Viewing device-only records" and offer sign-in for published records. No local games are merged or replaced.
+- "Keep me signed in" is opt-in and stores only the separate auth session on this device; default remains window-only. Sign-out removes the auth session from both storage locations, retaining games/photos/reflections.
+- The standalone update.html entry bypasses previously cached app screens, checks for a new worker and activates it only after an explicit update click. No storage clearing is used. Users should save notes in other open windows before updating.
+- The update entry opens account settings, then the published Home after verified sign-in. Physical phone acceptance remains required.
+
 ## Restored Progress journey: 2.7.2
 - Signed-in Progress opens the trend overview, with Play / Reflect / Grow, appearance count, total minutes, average points/steals, and points by game.
 - All / last 5 / last 3 appearance filters affect personal charts and overview only. DNP and non-participation remain excluded; unknown values stay unknown.
