@@ -1,6 +1,6 @@
 # Basketball Journey — visual upgrade (2.0)
 
-## Current account and update entry (2.7.3)
+## Current account and update entry (2.7.4)
 
 Open `https://hoops.gridway.com.au/update.html` online and choose **Update and open published records**. Save open notes first. The update checks and activates the latest app worker, verifies its version, and opens sign-in without clearing device storage.
 

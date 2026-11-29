@@ -1,9 +1,10 @@
 # P2 status
 
-## Account and update clarity: 2.7.3
+## Account and update clarity: 2.7.4
 - Signed-out local views explicitly say "Viewing device-only records" and offer sign-in for published records. No local games are merged or replaced.
 - "Keep me signed in" is opt-in and stores only the separate auth session on this device; default remains window-only. Sign-out removes the auth session from both storage locations, retaining games/photos/reflections.
 - The standalone update.html entry bypasses previously cached app screens, checks for a new worker and activates it only after an explicit update click. No storage clearing is used. Users should save notes in other open windows before updating.
+- Worker installation fetches every shell file with a versioned URL and reload cache mode. This fixes the reproduced case where a new worker cached an older HTML response from the HTTP cache. The update entry checks the expected worker version before opening the app.
 - The update entry opens account settings, then the published Home after verified sign-in. Physical phone acceptance remains required.
 
 ## Restored Progress journey: 2.7.2
